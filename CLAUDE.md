@@ -48,7 +48,7 @@ the cache version key in app/service_worker.js MUST
 be updated to match the current version number.
 
 Format: 'acgme-cache-v{VERSION}'
-Example: 'acgme-cache-v1.4.3'
+Example: 'acgme-cache-v1.4.5'
 
 This ensures existing PWA users automatically receive
 the latest version of the app without reinstalling.
@@ -186,7 +186,7 @@ Full mapping in `docs/FORM_SPEC.json`.
 
 ### Default Values (pre-selected in web app)
 - Site: `51592` (AdventHealth Orlando)
-- Case Year: `1` (CA-1)
+- Case Year: `1` (CA-1) — selectable, `2` (CA-2) also offered (live form has years 1–2)
 - Anesthesia: `1256330` (General Maintenance)
 
 ---
