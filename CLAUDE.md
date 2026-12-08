@@ -149,7 +149,8 @@ acgme-tool/
 - **Export** — JSON (Web Share on iOS) + CSV, download fallback on desktop
 - **PWA** — installable on iOS (Safari → Add to Home Screen) and Android
 - **Edit saved cases** — ✏️ button in saved cases panel repopulates the full form; Save button becomes "Update Case ✏️"; Cancel Edit restores clean state
-- **Case Year selector** — CA-1 (`1`) / CA-2 (`2`); stays selected between cases, restored on edit
+- **Case Year selector** — CA-1 (`1`) / CA-2 (`2`); sticky, persisted as `acgme_last_case_year`
+- **Sticky site + case year** — last choice persisted in localStorage (`acgme_last_site`, `acgme_last_case_year`) and restored on load and after every save/cancel. Changes made while editing an old case do NOT become the new default (`editingIndex` guard in the change listener). See `STICKY_SELECTS` / `restoreStickySelects()` in `case_log.html`.
 - **Patient age** — all 5 ACGME bands: `30` <3 mo, `31` 3 mo–3 yr, `32` 3–12 yr, `33` 12–65 yr, `34` ≥65 yr
 - **Sites** — AdventHealth Orlando (`51592`, default), AdventHealth Celebration (`38096`), Center for Pain Management (`55630`)
 - **Supervisor list** — `supervisors` object in `case_log.html`, synced to the live ACGME Attendings list (74). "Rawa, Randall" exists twice on ACGME (`772233`, `774010`), so the app labels each with its ID. Old cases with attendings no longer on ACGME (Davidovich, Weinstein, Wieland) still display, but can't be re-saved without picking a current attending.
@@ -270,6 +271,7 @@ Full mapping in `docs/FORM_SPEC.json` — scraped from the live form on 2026-12-
 - [x] Design references archived in `docs/design-references/`
 - [x] FORM_SPEC.json refreshed from live form (2026-12-08)
 - [x] App synced to live form: case year, 5 age bands, 3 sites, 74 attendings (v1.4.6)
+- [x] Sticky site + case year (v1.4.7)
 - [ ] Pain consult/procedure case type
 - [ ] Send app notes to ACGME Comments field
 - [ ] End-to-end test with real ACGME session
@@ -278,6 +280,7 @@ Full mapping in `docs/FORM_SPEC.json` — scraped from the live form on 2026-12-
 
 | Version | Date | Change |
 |---|---|---|
+| v1.4.7 | 2026-12-08 | App: site + case year sticky across cases and app restarts. Cache `acgme-cache-v1.4.7`. Web app only. |
 | v1.4.6 | 2026-12-08 | App: 5 age bands, Celebration site, attendings synced to live (74). Cache `acgme-cache-v1.4.6`. Web app only — no extension release. |
 | v1.4.5 | 2026-12-08 | App: selectable case year. Extension manifest bumped, GitHub release v1.4.5 (no extension code change). FORM_SPEC.json replaced with live scrape. |
 | v1.4.4 | 2026-05-28 | Extension fixes: dead code, key mismatch, timing, typo |
