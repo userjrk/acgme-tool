@@ -150,6 +150,7 @@ acgme-tool/
 - **PWA** — installable on iOS (Safari → Add to Home Screen) and Android
 - **Edit saved cases** — ✏️ button in saved cases panel repopulates the full form; Save button becomes "Update Case ✏️"; Cancel Edit restores clean state
 - **Case Year selector** — CA-1 (`1`) / CA-2 (`2`); sticky, persisted as `acgme_last_case_year`
+- **Header subtitle** — "<name> · AdventHealth · CA-<year>", built only by `updateSubtitle()`; follows the year selector (including while editing an old case)
 - **Sticky site + case year** — last choice persisted in localStorage (`acgme_last_site`, `acgme_last_case_year`) and restored on load and after every save/cancel. Changes made while editing an old case do NOT become the new default (`editingIndex` guard in the change listener). See `STICKY_SELECTS` / `restoreStickySelects()` in `case_log.html`.
 - **Patient age** — all 5 ACGME bands: `30` <3 mo, `31` 3 mo–3 yr, `32` 3–12 yr, `33` 12–65 yr, `34` ≥65 yr
 - **Sites** — AdventHealth Orlando (`51592`, default), AdventHealth Celebration (`38096`), Center for Pain Management (`55630`)
@@ -280,6 +281,7 @@ Full mapping in `docs/FORM_SPEC.json` — scraped from the live form on 2026-12-
 
 | Version | Date | Change |
 |---|---|---|
+| v1.4.8 | 2026-12-08 | App: header subtitle follows the Case Year selector (`updateSubtitle()`). Cache `acgme-cache-v1.4.8`. Web app only. |
 | v1.4.7 | 2026-12-08 | App: site + case year sticky across cases and app restarts. Cache `acgme-cache-v1.4.7`. Web app only. |
 | v1.4.6 | 2026-12-08 | App: 5 age bands, Celebration site, attendings synced to live (74). Cache `acgme-cache-v1.4.6`. Web app only — no extension release. |
 | v1.4.5 | 2026-12-08 | App: selectable case year. Extension manifest bumped, GitHub release v1.4.5 (no extension code change). FORM_SPEC.json replaced with live scrape. |
