@@ -149,6 +149,10 @@ acgme-tool/
 - **Export** — JSON (Web Share on iOS) + CSV, download fallback on desktop
 - **PWA** — installable on iOS (Safari → Add to Home Screen) and Android
 - **Edit saved cases** — ✏️ button in saved cases panel repopulates the full form; Save button becomes "Update Case ✏️"; Cancel Edit restores clean state
+- **Case Year selector** — CA-1 (`1`) / CA-2 (`2`); stays selected between cases, restored on edit
+- **Patient age** — all 5 ACGME bands: `30` <3 mo, `31` 3 mo–3 yr, `32` 3–12 yr, `33` 12–65 yr, `34` ≥65 yr
+- **Sites** — AdventHealth Orlando (`51592`, default), AdventHealth Celebration (`38096`), Center for Pain Management (`55630`)
+- **Supervisor list** — `supervisors` object in `case_log.html`, synced to the live ACGME Attendings list (74). "Rawa, Randall" exists twice on ACGME (`772233`, `774010`), so the app labels each with its ID. Old cases with attendings no longer on ACGME (Davidovich, Weinstein, Wieland) still display, but can't be re-saved without picking a current attending.
 - **Chrome extension** — `extension/` folder, MV3
   - Review mode (default): fills one case at a time, shows preview card, resident clicks "Submit & Next" or "Skip"
   - Auto mode: submits all cases sequentially without pausing
@@ -182,7 +186,21 @@ Google Sheets URL: see `app/case_log.html` SHEETS_CONFIG (not stored in docs for
 | Patient Age | `PatientTypes` (select, not checkbox) |
 | ASA, Anesthesia, Airway, etc. | checkbox by element ID = the value string |
 
-Full mapping in `docs/FORM_SPEC.json`.
+| Comments | `Comments` (textarea, max 1000 chars) |
+| Life-threatening | radio `CaseTypes[0]`: `46` non-trauma, `134` trauma |
+| Difficult airway | radio `CaseTypes[1]`: `148` anticipated, `149` unanticipated |
+| Procedures vs Pain | select `procedures`: `681` Procedures, `680` Pain Consultations and Procedures (reveals hidden pain sections) |
+
+Full mapping in `docs/FORM_SPEC.json` — scraped from the live form on 2026-12-08 (every select option, all 93 checkboxes incl. 21 hidden pain options, radios, comments). It is the source of truth for option IDs.
+
+**Entry page URL:** `https://apps.acgme.org/ads/CaseLogs/CaseEntry/Insert` (GET shows the form; `/Create` is a 404).
+
+**Re-scraping the form:** open the Insert page signed in, read every `select`, `input[type=checkbox|radio]` and `textarea` from the DOM (labels via `label[for=id]`), and update `FORM_SPEC.json`. Note: the browser session used for the 2026-12-08 scrape was signed in under a Transitional Year org (Jefferson Einstein Montgomery) — the form content was the anesthesia case log, but year options may differ for other program types.
+
+### Not yet supported in the app
+- Pain Consultations and Procedures (`procedures` = `680`) and its 21 pain checkboxes — in FORM_SPEC.json, not in the app or extension
+- Comments textarea — the app's `note` field is not sent to ACGME
+- Display labels in `extension/popup.js` and `automation/submit.js` only know ages `33`/`34` and the two original sites; new values still submit correctly, they just show the raw ID in previews
 
 ### Default Values (pre-selected in web app)
 - Site: `51592` (AdventHealth Orlando)
@@ -250,7 +268,32 @@ Full mapping in `docs/FORM_SPEC.json`.
 - [x] Chrome extension — review mode + auto mode
 - [x] Extension install page (`app/install.html`)
 - [x] Design references archived in `docs/design-references/`
+- [x] FORM_SPEC.json refreshed from live form (2026-12-08)
+- [x] App synced to live form: case year, 5 age bands, 3 sites, 74 attendings (v1.4.6)
+- [ ] Pain consult/procedure case type
+- [ ] Send app notes to ACGME Comments field
 - [ ] End-to-end test with real ACGME session
+
+## Version History (recent)
+
+| Version | Date | Change |
+|---|---|---|
+| v1.4.6 | 2026-12-08 | App: 5 age bands, Celebration site, attendings synced to live (74). Cache `acgme-cache-v1.4.6`. Web app only — no extension release. |
+| v1.4.5 | 2026-12-08 | App: selectable case year. Extension manifest bumped, GitHub release v1.4.5 (no extension code change). FORM_SPEC.json replaced with live scrape. |
+| v1.4.4 | 2026-05-28 | Extension fixes: dead code, key mismatch, timing, typo |
+
+Web app version = service worker cache key. Extension version = `extension/manifest.json` + GitHub release + `app/install.html` link. They don't have to move together.
+
+## Testing the web app (how it was done)
+
+Serve the repo locally (`python -m http.server 8765 --bind 127.0.0.1`), open `http://127.0.0.1:8765/app/case_log.html` in a test browser, and drive it through its own functions (`saveCase`, `editCase`, `exportCSV`).
+- **Stub `window.sendToSheets` first**, or test cases get posted to the real Google Sheet.
+- Delete test cases afterwards (`cases.splice(...)`, `persistAll()`).
+- Auto-select rules fire from the chip's `onclick`, not inside `toggleChip` — use `.click()` to test them.
+- The service worker is cache-first: after a cache bump, the first load still serves the old page and the second gets the new one. That's the normal update path for installed users.
+
+## Untracked local files (not on GitHub, intentionally)
+`AUDIT_PROMPT.md`, `EXTENSION_FIXES_PROMPT.md`, `TASK_PROMPT.md`, `V14_FIXES_PROMPT.md`, and root copies of `install.html`, `edit_reference.html`, `popup_reference.html`. Working notes and duplicates — don't commit without asking (repo is public).
 
 ---
 
