@@ -35,7 +35,7 @@ The form POST endpoint is: https://apps.acgme.org/ads/CaseLogs/CaseEntry/Insert
 Key fields:
 - case_date → field name: 0aa470cfec674edb8dfea78bae7c6db66d00275bb229ac151f877a914c53ab32 (format M/D/YYYY)
 - case_id   → field name: 241b5737466b842c64632223ab521623e1f224192dba83882fe0672ba38c7be4
-- case_year → field name: ProcedureYear (value: "1")
+- case_year → field name: ProcedureYear (values: "1" = CA-1, "2" = CA-2; selectable in the web app)
 - site      → field name: Institutions (value: "51592" = AdventHealth)
 - supervisor→ field name: Attendings
 - patient_age → field name: PatientTypes
