@@ -545,6 +545,7 @@
           <label>Site</label>
           <select id="site">
             <option value="51592" selected>AdventHealth Orlando</option>
+            <option value="38096">AdventHealth Celebration</option>
             <option value="55630">Center for Pain Management - Orlando</option>
           </select>
         </div>
@@ -577,6 +578,9 @@
     <div class="card-header"><span class="dot"></span>Patient Age <span class="req">*</span></div>
     <div class="card-body">
       <div class="chip-grid" id="patient_age">
+        <div class="chip radio" data-val="30" onclick="selectRadio('patient_age',this)">&lt; 3 mo</div>
+        <div class="chip radio" data-val="31" onclick="selectRadio('patient_age',this)">3 mo – 3 yr</div>
+        <div class="chip radio" data-val="32" onclick="selectRadio('patient_age',this)">3 – 12 yr</div>
         <div class="chip radio" data-val="33" onclick="selectRadio('patient_age',this)">12 – 65 yr</div>
         <div class="chip radio" data-val="34" onclick="selectRadio('patient_age',this)">≥ 65 yr</div>
       </div>
@@ -930,26 +934,32 @@ const SHEETS_CONFIG = {
 // ════════════════════════════════════════════════════
 // SUPERVISOR DATA
 // ════════════════════════════════════════════════════
+// Matches the live ACGME Attendings list (see docs/FORM_SPEC.json).
+// Rawa, Randall appears twice on ACGME with two IDs — labeled with ID so both are selectable.
 const supervisors = {
-  "743216":"Adkins, Jakob","738774":"Angert, Kevin","650569":"Ariani, Kayvan",
-  "743489":"Axelrod, Mac","650551":"Bissessar, Ravi","650444":"Bryskin, Robert",
-  "755003":"Capone, Nicholas","743217":"Chacon, Joshua","741070":"Cole, Britten",
-  "650553":"Davidovich, Isaac","746882":"Doyle, Charles","650473":"Eberhardt, Kara",
-  "736431":"Fan, John","650545":"Freiberg, Stephen","755005":"Gallo, Elimio",
-  "741066":"Geubelle, Gregory","743219":"Gonzalez Ciccarelli, Luis","751637":"Grodin, Benjamin",
-  "748654":"Gutierrez, Marc","744373":"Hadaway, Jonathan","726834":"Hansen, Bradley",
-  "746884":"Hong, Andrew","742742":"Hulsey, Alina","741069":"Idigo, Nnaemeka",
-  "753976":"Kaiser, Eric","746885":"Kamdar, Jay","752636":"Kumar, Vikas",
-  "650548":"Mansfield, Frederick","741068":"Maziad, Jennifer","748656":"Merrell, Matthew",
-  "650461":"Michaels, Robert","742437":"Moorjani, Arun","745309":"Newbern, Matthew",
+  "779672":"Acosta, Jason","743216":"Adkins, Jakob","738774":"Angert, Kevin","650569":"Ariani, Kayvan",
+  "743489":"Axelrod, Mac","650551":"Bissessar, Ravi","763964":"Bosak, Jodi","650444":"Bryskin, Robert",
+  "755003":"Capone, Nicholas","743217":"Chacon, Joshua","779673":"Cohen, Jeffrey","741070":"Cole, Britten",
+  "772189":"Dirico, Domenick","746882":"Doyle, Charles","650473":"Eberhardt, Kara","736431":"Fan, John",
+  "772195":"Fernandez Garcia-Roves, Diego","772188":"Foster, Megan","650545":"Freiberg, Stephen",
+  "755005":"Gallo, Elimio","741066":"Geubelle, Gregory","743219":"Gonzalez Ciccarelli, Luis",
+  "751637":"Grodin, Benjamin","748654":"Gutierrez, Marc","744373":"Hadaway, Jonathan",
+  "726834":"Hansen, Bradley","746884":"Hong, Andrew","742742":"Hulsey, Alina","741069":"Idigo, Nnaemeka",
+  "753976":"Kaiser, Eric","746885":"Kamdar, Jay","772198":"Kinslow, Kyle","752636":"Kumar, Vikas",
+  "779676":"Leone, Alexander","650548":"Mansfield, Frederick","741068":"Maziad, Jennifer",
+  "767582":"McDaniel, Clinton","748656":"Merrell, Matthew","650461":"Michaels, Robert",
+  "772200":"Moore, Jeffrey","742437":"Moorjani, Arun","755794":"Moriarty, Deborah",
+  "745309":"Newbern, Matthew","772201":"Nguyen, Van","772230":"Nguyen, Victoria",
   "745303":"Norris, Frederick","741071":"O'Hara, Brian","726836":"Olin, Douglas",
-  "752635":"Parisian, David","748655":"Phillips, Justin","744372":"Radmall, Brandon",
-  "742362":"Rasmussen, Aaron","741065":"Rosemeier, Frank","748657":"Schroeder, Gregory",
-  "745306":"Sefton, William","746883":"Silvestrini-Suarez, Marco","752634":"Solby, Bryan",
-  "651090":"Spalding, Howard","650558":"Stewart, Douglas","738764":"Stine, Todd",
-  "746886":"Stoner, Matthew","744374":"Strickland, Jeffrey","742743":"Tao, David",
-  "755008":"Tongson, Sebastian","743218":"Warner, Norman","650546":"Weinstein, Adam",
-  "650554":"Weltman, Nathan","726840":"Wieland, Tommy","752645":"Wilkhu, Harshdeep"
+  "752635":"Parisian, David","772197":"Payabyab, Joel","748655":"Phillips, Justin",
+  "744372":"Radmall, Brandon","742362":"Rasmussen, Aaron","772233":"Rawa, Randall (772233)",
+  "774010":"Rawa, Randall (774010)","779674":"Roedig, Timothy","741065":"Rosemeier, Frank",
+  "748657":"Schroeder, Gregory","767584":"Scoglio, Nicholas","745306":"Sefton, William",
+  "746883":"Silvestrini-Suarez, Marco","752634":"Solby, Bryan","651090":"Spalding, Howard",
+  "650558":"Stewart, Douglas","738764":"Stine, Todd","746886":"Stoner, Matthew",
+  "744374":"Strickland, Jeffrey","742743":"Tao, David","755008":"Tongson, Sebastian",
+  "743218":"Warner, Norman","779675":"Weiner, Jared","650554":"Weltman, Nathan",
+  "752645":"Wilkhu, Harshdeep","755795":"Williams, Gabriella"
 };
 
 // Build datalist
@@ -1606,7 +1616,7 @@ async function exportCSV() {
   const rows = cases.map(c => [
     c.resident_name || '',
     c.case_date, c.case_id || '', c.case_year,
-    c.site === '51592' ? 'AdventHealth Orlando' : 'Center for Pain Mgmt',
+    ({ '51592': 'AdventHealth Orlando', '38096': 'AdventHealth Celebration', '55630': 'Center for Pain Mgmt' })[c.site] || c.site,
     c.supervisor_name || supervisors[c.supervisor] || c.supervisor,
     c.patient_age ? chipLabels[c.patient_age] || c.patient_age : '',
     c.life_threat ? chipLabels[c.life_threat] || c.life_threat : '',
