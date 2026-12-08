@@ -1,4 +1,4 @@
-const CACHE = 'acgme-cache-v1.4.7';
+const CACHE = 'acgme-cache-v1.4.8';
 const ASSETS = [
   './case_log.html',
   './manifest.json'

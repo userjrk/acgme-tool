@@ -1190,12 +1190,22 @@ function restoreStickySelects() {
     const el = document.getElementById(id);
     if (v && [...el.options].some(o => o.value === v)) el.value = v;
   });
+  updateSubtitle();
+}
+
+// Header: "<name> · AdventHealth · CA-<year>" — follows the Case Year selector
+function updateSubtitle() {
+  const name = document.getElementById('resident_name').value.trim();
+  const year = document.getElementById('case_year').value || '1';
+  document.getElementById('header-subtitle').textContent =
+    (name ? name + ' · ' : '') + 'AdventHealth · CA-' + year;
 }
 
 Object.entries(STICKY_SELECTS).forEach(([id, key]) => {
   document.getElementById(id).addEventListener('change', e => {
     // While editing an old case, don't let its values become the new default
     if (editingIndex === null) localStorage.setItem(key, e.target.value);
+    updateSubtitle();
   });
 });
 
@@ -1225,9 +1235,8 @@ function applyDefaults() {
   if (lastResident) {
     document.getElementById('resident_name').value = lastResident;
     document.getElementById('resident-tag').style.display = 'inline';
-    document.getElementById('header-subtitle').textContent = lastResident + ' · AdventHealth · CA-1';
   }
-  // Restore sticky site + case year
+  // Restore sticky site + case year (also refreshes the header)
   restoreStickySelects();
   // Today's date
   document.getElementById('case_date').valueAsDate = new Date();
@@ -1252,7 +1261,7 @@ async function saveCase() {
   // Save sticky values
   localStorage.setItem('acgme_last_supervisor', supName);
   localStorage.setItem('acgme_resident_name', residentName);
-  document.getElementById('header-subtitle').textContent = residentName + ' · AdventHealth · CA-1';
+  updateSubtitle();
 
   const entry = {
     id: Date.now(),
@@ -1377,6 +1386,7 @@ function editCase(i) {
   document.getElementById('case_note').value = c.note || '';
   document.getElementById('site').value = c.site || '';
   document.getElementById('case_year').value = c.case_year || '';
+  updateSubtitle();
   if (c.supervisor_name) {
     document.getElementById('supervisor').value = c.supervisor_name;
     document.getElementById('sticky-tag').style.display = 'inline';
@@ -1706,7 +1716,7 @@ document.getElementById('resident_name').addEventListener('blur', e => {
   const v = e.target.value.trim();
   if (v) {
     localStorage.setItem('acgme_resident_name', v);
-    document.getElementById('header-subtitle').textContent = v + ' · AdventHealth · CA-1';
+    updateSubtitle();
   }
 });
 
