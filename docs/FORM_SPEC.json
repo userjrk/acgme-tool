@@ -2,8 +2,8 @@
   "_meta": {
     "source": "Live ACGME ADS form scraped from the DOM, GET https://apps.acgme.org/ads/CaseLogs/CaseEntry/Insert",
     "scraped": "2026-12-08",
-    "note": "Scraped from the browser session signed in as org '9994100001 - Jefferson Health Medical Education/Jefferson Einstein Montgomery Hospital Program | Transitional year'. Form content is the anesthesia case log (ASA, neuraxial, PNB, pain). ProcedureYear options are program-specific. Hidden Pain sections only show when the 'procedures' select = 680.",
-    "counts": { "checkboxes_total": 93, "checkboxes_excluding_template_default": 92, "radios": 4, "attendings": 74, "pain_hidden_checkboxes": 22 }
+    "note": "Scraped from the resident's own anesthesia case log account. The 'Switch Org...' dropdown in the page header (orgSelect) is an account-switch control, not part of the case form. Hidden Pain sections only show when the 'procedures' select = 680.",
+    "counts": { "checkboxes_total": 93, "checkboxes_excluding_template_default": 92, "radios": 4, "attendings": 74, "pain_hidden_checkboxes": 21 }
   },
   "endpoint": "https://apps.acgme.org/ads/CaseLogs/CaseEntry/Insert",
   "method": "POST",

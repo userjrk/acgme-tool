@@ -195,7 +195,7 @@ Full mapping in `docs/FORM_SPEC.json` — scraped from the live form on 2026-12-
 
 **Entry page URL:** `https://apps.acgme.org/ads/CaseLogs/CaseEntry/Insert` (GET shows the form; `/Create` is a 404).
 
-**Re-scraping the form:** open the Insert page signed in, read every `select`, `input[type=checkbox|radio]` and `textarea` from the DOM (labels via `label[for=id]`), and update `FORM_SPEC.json`. Note: the browser session used for the 2026-12-08 scrape was signed in under a Transitional Year org (Jefferson Einstein Montgomery) — the form content was the anesthesia case log, but year options may differ for other program types.
+**Re-scraping the form:** open the Insert page signed in, read every `select`, `input[type=checkbox|radio]` and `textarea` from the DOM (labels via `label[for=id]`), and update `FORM_SPEC.json`. The 2026-12-08 scrape was from John's own anesthesia account. The page header has an org-switcher dropdown ("Switch Org...") listing another program/resident — that's an account-switch control, not the signed-in program; ignore it when reading the page.
 
 ### Not yet supported in the app
 - Pain Consultations and Procedures (`procedures` = `680`) and its 21 pain checkboxes — in FORM_SPEC.json, not in the app or extension
