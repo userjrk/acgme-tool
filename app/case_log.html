@@ -1180,6 +1180,26 @@ function checkIntra() {
 }
 
 // ════════════════════════════════════════════════════
+// STICKY SELECTS — site + case year remember the last choice
+// ════════════════════════════════════════════════════
+const STICKY_SELECTS = { site: 'acgme_last_site', case_year: 'acgme_last_case_year' };
+
+function restoreStickySelects() {
+  Object.entries(STICKY_SELECTS).forEach(([id, key]) => {
+    const v = localStorage.getItem(key);
+    const el = document.getElementById(id);
+    if (v && [...el.options].some(o => o.value === v)) el.value = v;
+  });
+}
+
+Object.entries(STICKY_SELECTS).forEach(([id, key]) => {
+  document.getElementById(id).addEventListener('change', e => {
+    // While editing an old case, don't let its values become the new default
+    if (editingIndex === null) localStorage.setItem(key, e.target.value);
+  });
+});
+
+// ════════════════════════════════════════════════════
 // DEFAULTS
 // ════════════════════════════════════════════════════
 function applyDefaults() {
@@ -1207,6 +1227,8 @@ function applyDefaults() {
     document.getElementById('resident-tag').style.display = 'inline';
     document.getElementById('header-subtitle').textContent = lastResident + ' · AdventHealth · CA-1';
   }
+  // Restore sticky site + case year
+  restoreStickySelects();
   // Today's date
   document.getElementById('case_date').valueAsDate = new Date();
   // Backup count
@@ -1287,6 +1309,8 @@ function clearForm(preserveSticky) {
   }
   document.getElementById('case_id').value = '';
   document.getElementById('case_note').value = '';
+  // Return site + case year to the sticky choice (matters after editing an old case)
+  restoreStickySelects();
 
   Object.keys(chipState).forEach(k => {
     if (chipState[k] instanceof Set) chipState[k] = new Set();
